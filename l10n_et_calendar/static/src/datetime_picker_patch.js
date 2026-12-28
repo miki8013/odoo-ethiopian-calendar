@@ -25,8 +25,8 @@ const WEEKS_PER_MONTH = 6;
 const ETHIOPIAN_MONTHS = [
     "መስከረም",
     "ጥቅምት",
-    "ህዳር",
-    "ታህሳስ",
+    "ኅዳር",
+    "ታኅሣሥ",
     "ጥር",
     "የካቲት",
     "መጋቢት",

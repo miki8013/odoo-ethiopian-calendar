@@ -16,6 +16,9 @@
             "l10n_et_calendar/static/src/datetimepicker_service.js",
             "l10n_et_calendar/static/src/datetime_picker_patch.js",
         ],
+        "web.assets_unit_tests": [
+            "l10n_et_calendar/static/tests/**/*",
+        ],
     },
     "installable": True,
 }
