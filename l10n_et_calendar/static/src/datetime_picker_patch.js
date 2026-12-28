@@ -49,6 +49,35 @@ function nextEthiopianMonthStart(start) {
     return DateTime.local(g.year, g.month, g.day);
 }
 
+function shiftEthiopianYear(date, amount) {
+    const e = gregorianToEthiopian(date.year, date.month, date.day);
+    const year = e.year + amount;
+    const day = Math.min(e.day, ethiopianDaysInMonth(year, e.month));
+    const g = ethiopianToGregorian(year, e.month, day);
+    return DateTime.local(g.year, g.month, g.day);
+}
+
+function buildEthiopianMonthItems(date, minDate, maxDate) {
+    const e = gregorianToEthiopian(date.year, date.month, date.day);
+    const items = Array.from({ length: 13 }, (_, index) => {
+        const month = index + 1;
+        const g = ethiopianToGregorian(e.year, month, 1);
+        const start = DateTime.local(g.year, g.month, g.day);
+        const end = start.plus({ day: ethiopianDaysInMonth(e.year, month) - 1 }).endOf("day");
+        const range = [start, end];
+        return {
+            id: `__ethiopian_month__${month}`,
+            includesToday: isInRange(today(), range),
+            isOutOfRange: false,
+            isValid: isInRange(range, [minDate, maxDate]),
+            label: ethiopianMonthName(month),
+            range,
+            extraClass: "",
+        };
+    });
+    return { title: String(e.year), items };
+}
+
 /** Same week start rule as the Odoo picker. */
 const getStartOfWeek = (date) => {
     const { weekStart } = localization;
@@ -78,7 +107,10 @@ function buildEthiopianMonth(start, params, index) {
                 id: range[0].toISODate(),
                 includesToday: isInRange(today(), range),
                 isOutOfRange: !isInRange(day, monthRange),
-                isValid: isInRange(range, [minDate, maxDate]) && isDateValid?.(day),
+                isValid:
+                    isInRange(day, monthRange) &&
+                    isInRange(range, [minDate, maxDate]) &&
+                    (isDateValid ? Boolean(isDateValid(day)) : true),
                 label: String(ed.day),
                 range,
                 extraClass: dayCellClass?.(day) || "",
@@ -105,7 +137,16 @@ function buildEthiopianMonth(start, params, index) {
 patch(DateTimePicker.prototype, {
     onWillRender() {
         super.onWillRender();
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!usesEthiopianCalendar()) {
+            return;
+        }
+        if (this.state.precision === "months") {
+            const { title, items } = buildEthiopianMonthItems(this.state.focusDate, this.minDate, this.maxDate);
+            this.title = title;
+            this.items = items;
+            return;
+        }
+        if (this.activePrecisionLevel?.step?.month !== 1) {
             return;
         }
         const { dayCellClass, isDateValid, range, showWeekNumbers } = this.props;
@@ -128,8 +169,23 @@ patch(DateTimePicker.prototype, {
         this.items = starts.map((start, i) => buildEthiopianMonth(start, params, i));
     },
 
+    zoomIn(date) {
+        const monthSelection = usesEthiopianCalendar() && this.state.precision === "months";
+        const didZoom = super.zoomIn(date);
+        if (didZoom && monthSelection) {
+            this.state.focusDate = ethiopianMonthStart(this.state.focusDate);
+        }
+        return didZoom;
+    },
+
     next(ev) {
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!usesEthiopianCalendar()) return super.next(ev);
+        if (this.state.precision === "months") {
+            ev.preventDefault();
+            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, 1));
+            return;
+        }
+        if (this.activePrecisionLevel?.step?.month !== 1) {
             return super.next(ev);
         }
         ev.preventDefault();
@@ -138,7 +194,13 @@ patch(DateTimePicker.prototype, {
     },
 
     previous(ev) {
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!usesEthiopianCalendar()) return super.previous(ev);
+        if (this.state.precision === "months") {
+            ev.preventDefault();
+            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, -1));
+            return;
+        }
+        if (this.activePrecisionLevel?.step?.month !== 1) {
             return super.previous(ev);
         }
         ev.preventDefault();
