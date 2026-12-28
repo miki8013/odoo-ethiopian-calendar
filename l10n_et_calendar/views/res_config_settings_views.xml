@@ -17,6 +17,13 @@
                         >
                             <field name="l10n_et_calendar_enabled" />
                         </setting>
+                        <setting
+                            id="l10n_et_calendar_month_names_setting"
+                            string="Month names"
+                            help="Names of the Ethiopian months in the date picker."
+                        >
+                            <field name="l10n_et_calendar_month_names" />
+                        </setting>
                     </block>
                 </app>
             </xpath>
