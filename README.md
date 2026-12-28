@@ -31,10 +31,10 @@ between releases. The `main` branch is a copy of `19.0`.
 
 ## Installation
 
-Use the branch that matches your Odoo version:
+Use the branch that matches your Odoo version. This installation example is for Odoo 18.0:
 
 ```bash
-git clone --branch 19.0 --depth 1 https://github.com/miki8013/odoo-ethiopian-calendar.git
+git clone --branch 18.0 --depth 1 https://github.com/miki8013/odoo-ethiopian-calendar.git
 ln -s "$PWD/odoo-ethiopian-calendar/l10n_et_calendar" /path/to/your/custom-addons/
 ```
 
