@@ -21,7 +21,7 @@ are not affected.
 | Odoo version | Branch | Status                                             |
 | ------------ | ------ | -------------------------------------------------- |
 | 18.0         | `18.0` | Written; not yet tested in a running Odoo instance |
-| 19.0         | `19.0` | Planned                                            |
+| 19.0         | `19.0` | Written; not yet tested in a running Odoo instance |
 | 20.0         | `20.0` | Planned                                            |
 
 Each Odoo version has its own branch because the date picker code in Odoo changes
