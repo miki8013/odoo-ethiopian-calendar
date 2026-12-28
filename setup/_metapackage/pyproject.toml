@@ -1,0 +1,15 @@
+[build-system]
+requires = ["whool"]
+build-backend = "whool.buildapi"
+
+[project]
+name = "odoo-addons-oca-ethiopian-calendar"
+version = "18.0.20261228.0"
+dependencies = [
+    "odoo-addon-l10n_et_calendar==18.0.*",
+]
+classifiers=[
+    "Programming Language :: Python",
+    "Framework :: Odoo",
+    "Framework :: Odoo :: 18.0",
+]
