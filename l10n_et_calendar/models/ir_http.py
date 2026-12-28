@@ -13,4 +13,7 @@ class IrHttp(models.AbstractModel):
         result["l10n_et_calendar_enabled"] = (
             IrConfigSudo.get_param("l10n_et_calendar.enabled") == "True"
         )
+        result["l10n_et_calendar_month_names"] = (
+            IrConfigSudo.get_param("l10n_et_calendar.month_names") or "auto"
+        )
         return result

@@ -8,35 +8,18 @@
 import { DateTimePicker } from "@web/core/datetime/datetime_picker";
 import { isInRange, today } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
-import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import {
     ethiopianDaysInMonth,
     ethiopianToGregorian,
     gregorianToEthiopian,
 } from "./ethiopian_dates";
+import { ethiopianMonthName } from "./ethiopian_format";
 
 const { DateTime, Info } = luxon;
 
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_MONTH = 6;
-
-// Ethiopian month names, 1 to 13. Review by a native speaker before release.
-const ETHIOPIAN_MONTHS = [
-    "መስከረም",
-    "ጥቅምት",
-    "ኅዳር",
-    "ታኅሣሥ",
-    "ጥር",
-    "የካቲት",
-    "መጋቢት",
-    "ሚያዝያ",
-    "ግንቦት",
-    "ሰኔ",
-    "ሐምሌ",
-    "ነሐሴ",
-    "ጳጉሜን",
-];
 
 /** @returns {boolean} true when the Ethiopian calendar is enabled in settings */
 function usesEthiopianCalendar() {
@@ -139,7 +122,7 @@ patch(DateTimePicker.prototype, {
         }
         this.title = starts.map((start) => {
             const e = gregorianToEthiopian(start.year, start.month, start.day);
-            return `${ETHIOPIAN_MONTHS[e.month - 1]} ${e.year}`;
+            return `${ethiopianMonthName(e.month)} ${e.year}`;
         });
         this.items = starts.map((start, i) => buildEthiopianMonth(start, params, i));
     },
