@@ -8,6 +8,7 @@
 import { DateTimePicker } from "@web/core/datetime/datetime_picker";
 import { isInRange, today } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
+import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import {
     ethiopianDaysInMonth,
