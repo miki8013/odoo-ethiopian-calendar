@@ -5,6 +5,7 @@
 // Shows the month view of the date picker in the Ethiopian calendar when the
 // interface language is Amharic. Stored values stay Gregorian dates.
 
+import { computed } from "@odoo/owl";
 import { DateTimePicker } from "@web/core/datetime/datetime_picker";
 import { isInRange, today } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
@@ -117,34 +118,62 @@ function buildEthiopianMonth(start, params, index) {
     return { id: `__month__${index}`, number: e.month, daysOfWeek, weeks };
 }
 
-patch(DateTimePicker.prototype, {
-    onWillRender() {
-        super.onWillRender();
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
-            return;
-        }
-        const { dayCellClass, isDateValid, range, showWeekNumbers } = this.props;
-        const params = {
-            isDateValid,
-            dayCellClass,
-            maxDate: this.maxDate,
-            minDate: this.minDate,
-            showWeekNumbers: showWeekNumbers ?? !range,
-        };
+/**
+ * Month title and items for the Ethiopian calendar, or null when the Odoo
+ * picker should keep its own grid (not Amharic, or not the days view).
+ */
+function ethiopianMonthView(picker) {
+    if (!usesEthiopianCalendar() || picker.activePrecisionLevel?.step?.month !== 1) {
+        return null;
+    }
+    return ethiopianMonthStart(picker.state.focusDate);
+}
 
-        const starts = [ethiopianMonthStart(this.state.focusDate)];
-        if (this.additionalMonth) {
-            starts.push(nextEthiopianMonthStart(starts[0]));
-        }
-        this.title = starts.map((start) => {
+// Odoo 20 builds the picker grid from computed values, so they are replaced
+// in setup. Stored values and other languages are not affected.
+patch(DateTimePicker.prototype, {
+    setup() {
+        super.setup();
+
+        // Odoo's own grid, used when the Ethiopian calendar does not apply.
+        const odooTitle = () => this.activePrecisionLevel.getTitle(this.state.focusDate);
+        const odooItems = () =>
+            this.activePrecisionLevel.getItems(this.state.focusDate, {
+                maxDate: this.maxDate(),
+                minDate: this.minDate(),
+                showWeekNumbers: this.props.showWeekNumbers ?? !this.props.range,
+                isDateValid: this.props.isDateValid,
+                dayCellClass: this.props.dayCellClass,
+            });
+
+        this.title = computed(() => {
+            const start = ethiopianMonthView(this);
+            if (!start) {
+                return odooTitle();
+            }
             const e = gregorianToEthiopian(start.year, start.month, start.day);
-            return `${ETHIOPIAN_MONTHS[e.month - 1]} ${e.year}`;
+            return [`${ETHIOPIAN_MONTHS[e.month - 1]} ${e.year}`];
         });
-        this.items = starts.map((start, i) => buildEthiopianMonth(start, params, i));
+
+        this.items = computed(() => {
+            const start = ethiopianMonthView(this);
+            if (!start) {
+                return odooItems();
+            }
+            const { dayCellClass, isDateValid, range, showWeekNumbers } = this.props;
+            const params = {
+                isDateValid,
+                dayCellClass,
+                maxDate: this.maxDate(),
+                minDate: this.minDate(),
+                showWeekNumbers: showWeekNumbers ?? !range,
+            };
+            return [buildEthiopianMonth(start, params, 0)];
+        });
     },
 
     next(ev) {
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!ethiopianMonthView(this)) {
             return super.next(ev);
         }
         ev.preventDefault();
@@ -153,7 +182,7 @@ patch(DateTimePicker.prototype, {
     },
 
     previous(ev) {
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!ethiopianMonthView(this)) {
             return super.previous(ev);
         }
         ev.preventDefault();

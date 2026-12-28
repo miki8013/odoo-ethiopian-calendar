@@ -4,7 +4,7 @@
 {
     "name": "Ethiopia - Calendar",
     "summary": "Ethiopian calendar support for date fields",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "Michael Wassie",
     "website": "https://github.com/miki8013/odoo-ethiopian-calendar",
