@@ -8,7 +8,10 @@
     "license": "AGPL-3",
     "author": "Michael Wassie",
     "website": "https://github.com/miki8013/odoo-ethiopian-calendar",
-    "depends": ["web"],
+    "depends": ["base_setup", "web"],
+    "data": [
+        "views/res_config_settings_views.xml",
+    ],
     "assets": {
         "web.assets_backend": [
             "l10n_et_calendar/static/src/ethiopian_dates.js",

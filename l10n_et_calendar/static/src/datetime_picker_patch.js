@@ -3,12 +3,13 @@
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 //
 // Shows the month view of the date picker in the Ethiopian calendar when the
-// interface language is Amharic. Stored values stay Gregorian dates.
+// calendar is enabled in settings. Stored values stay Gregorian dates.
 
 import { computed } from "@odoo/owl";
 import { DateTimePicker } from "@web/core/datetime/datetime_picker";
 import { isInRange, today } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
+import { session } from "@web/session";
 import { patch } from "@web/core/utils/patch";
 import {
     ethiopianDaysInMonth,
@@ -38,9 +39,9 @@ const ETHIOPIAN_MONTHS = [
     "ጳጉሜን",
 ];
 
-/** @returns {boolean} true when the interface language is Amharic */
+/** @returns {boolean} true when the Ethiopian calendar is enabled in settings */
 function usesEthiopianCalendar() {
-    return /^am/i.test(localization.code || "");
+    return Boolean(session.l10n_et_calendar_enabled);
 }
 
 /**
