@@ -12,6 +12,8 @@
     "assets": {
         "web.assets_backend": [
             "l10n_et_calendar/static/src/ethiopian_dates.js",
+            "l10n_et_calendar/static/src/ethiopian_format.js",
+            "l10n_et_calendar/static/src/datetimepicker_service.js",
             "l10n_et_calendar/static/src/datetime_picker_patch.js",
         ],
     },
