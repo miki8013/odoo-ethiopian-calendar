@@ -53,6 +53,21 @@ describe("Ethiopian date picker precision", () => {
         });
     });
 
+    test("valid days stay selectable when no custom date validator is provided", () => {
+        withCalendarSettings(() => {
+            const start = ethiopianMonthStart(DateTime.local(2026, 12, 28));
+            const end = start.plus({ days: 29 }).endOf("day");
+            const month = buildEthiopianMonth(start, {
+                minDate: start,
+                maxDate: end,
+                showWeekNumbers: false,
+            });
+
+            const selectableDays = month.weeks.flatMap((week) => week.days).filter((day) => day.isValid);
+            expect(selectableDays).toHaveLength(30);
+        });
+    });
+
     test("valid days remain selectable after drill-back with a constrained date range", () => {
         withCalendarSettings(() => {
             const clampedFocusDate = DateTime.local(2026, 12, 28);
