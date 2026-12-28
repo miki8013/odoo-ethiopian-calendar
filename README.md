@@ -2,15 +2,17 @@
 
 Ethiopian calendar support for Odoo date pickers and date fields.
 
-When the interface language is Amharic, date pickers show Ethiopian months and
-days, and date and datetime fields show and accept Ethiopian dates. Values are
+When the Ethiopian calendar is turned on in Odoo's settings, date pickers show
+Ethiopian months and days, and date and datetime fields show and accept Ethiopian
+dates. This works for every user, whatever their interface language. Values are
 always stored as standard Gregorian dates, so reports, exports and integrations
 are not affected.
 
 ## Features
 
-- **Calendar view:** the date picker shows Ethiopian months (Meskerem to Pagume)
+- **Calendar view:** the date picker shows Ethiopian months (Meskerem to Pagumen)
   with Ethiopian day numbers, and moves one Ethiopian month at a time.
+- **Month names:** choose Amharic or English month names, or follow the interface language.
 - **Date input:** dates are shown as DD/MM/YYYY in the Ethiopian calendar. Typed
   Ethiopian dates are converted to Gregorian before saving. Gregorian input still works.
 - **Correct conversion:** day-by-day conversion checked against the browser's
@@ -25,13 +27,21 @@ are not affected.
 | 20.0         | `20.0` | Written; not yet tested in a running Odoo instance |
 
 Each Odoo version has its own branch because the date picker code in Odoo changes
-between releases.
+between releases. The `main` branch is a copy of `19.0`.
 
 ## Installation
 
-1. Copy the `l10n_et_calendar` folder into your Odoo addons path.
+Use the branch that matches your Odoo version:
+
+```bash
+git clone --branch 19.0 --depth 1 https://github.com/miki8013/odoo-ethiopian-calendar.git
+ln -s "$PWD/odoo-ethiopian-calendar/l10n_et_calendar" /path/to/your/custom-addons/
+```
+
+1. Add the addons folder to your Odoo addons path.
 2. Update the apps list and install **Ethiopia - Calendar**.
-3. Set your user's language to Amharic. The Ethiopian calendar appears in date fields.
+3. Go to **Settings → Ethiopia → Calendar** and turn on **Ethiopian calendar**.
+   Optionally choose the month names (Amharic, English, or follow the interface language).
 
 ## Tests
 
@@ -42,14 +52,16 @@ Ethiopian calendar:
 node tests/test_ethiopian_dates.mjs
 ```
 
-The Odoo interface itself is not covered by automated tests yet.
+The Odoo side has JavaScript (Hoot) unit tests for the conversion, formatting,
+setting and month names. They run with Odoo's test runner. Tests of the full
+Odoo date picker are not written yet.
 
 ## Known limitations
 
-- Amharic month names are pending review by a native speaker.
-- The date picker and date service are based on Odoo 18.0 source and must be
+- Amharic and English month names need review by a native speaker.
+- The date picker and date service are based on Odoo source and must be
   updated for each Odoo release.
-- Only the Amharic interface turns the calendar on; there is no setting for it yet.
+- The module has not yet been tested in a running Odoo instance.
 
 ## Contributing
 
