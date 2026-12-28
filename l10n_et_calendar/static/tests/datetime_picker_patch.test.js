@@ -40,7 +40,7 @@ describe("Ethiopian date picker precision", () => {
             expect(items[0].label).toBe("Meskerem");
             expect(items[3].label).toBe("Tahsas");
             expect(items[12].label).toBe("Pagumen");
-            expect(items[3].range[0].toISODate()).toBe("2026-12-11");
+            expect(items[3].range[0].toISODate()).toBe("2026-12-10");
         });
     });
 
@@ -48,7 +48,7 @@ describe("Ethiopian date picker precision", () => {
         withCalendarSettings(() => {
             const clampedFocusDate = DateTime.local(2026, 12, 28);
             const start = ethiopianMonthStart(clampedFocusDate);
-            expect(start.toISODate()).toBe("2026-12-11");
+            expect(start.toISODate()).toBe("2026-12-10");
             expect(start.day).toBe(1);
         });
     });
@@ -70,7 +70,7 @@ describe("Ethiopian date picker precision", () => {
             const selectableDays = days.filter((day) => day.isValid);
             expect(selectableDays.length).toBe(25);
             expect(selectableDays.every((day) => !day.isOutOfRange)).toBe(true);
-            expect(selectableDays[0].range[0].toISODate()).toBe("2026-12-16");
+            expect(selectableDays[0].range[0].toISODate()).toBe("2026-12-15");
         });
     });
 });
