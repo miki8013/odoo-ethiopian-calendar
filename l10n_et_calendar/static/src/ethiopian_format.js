@@ -3,7 +3,7 @@
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 //
 // Text formatting and parsing of dates in the Ethiopian calendar, used by the
-// date inputs when the interface language is Amharic. Values stay Gregorian.
+// date inputs when the calendar is enabled in settings. Values stay Gregorian.
 
 import {
     formatDate,
@@ -11,7 +11,7 @@ import {
     parseDate,
     parseDateTime,
 } from "@web/core/l10n/dates";
-import { localization } from "@web/core/l10n/localization";
+import { session } from "@web/session";
 import { ethiopianDaysInMonth, ethiopianToGregorian, gregorianToEthiopian } from "./ethiopian_dates";
 
 const { DateTime } = luxon;
@@ -20,7 +20,7 @@ const ETHIOPIAN_DATE = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/;
 
 /** @returns {boolean} */
 export function usesEthiopianCalendar() {
-    return /^am/i.test(localization.code || "");
+    return Boolean(session.l10n_et_calendar_enabled);
 }
 
 const pad = (n) => String(n).padStart(2, "0");
