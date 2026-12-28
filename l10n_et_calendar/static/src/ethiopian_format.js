@@ -11,6 +11,7 @@ import {
     parseDate,
     parseDateTime,
 } from "@web/core/l10n/dates";
+import { localization } from "@web/core/l10n/localization";
 import { session } from "@web/session";
 import { ethiopianDaysInMonth, ethiopianToGregorian, gregorianToEthiopian } from "./ethiopian_dates";
 
@@ -21,6 +22,22 @@ const ETHIOPIAN_DATE = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/;
 /** @returns {boolean} */
 export function usesEthiopianCalendar() {
     return Boolean(session.l10n_et_calendar_enabled);
+}
+
+const MONTH_NAMES = {
+    amharic: ["መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜን"],
+    english: ["Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit", "Miyazia", "Ginbot", "Sene", "Hamle", "Nehasse", "Pagumen"],
+};
+
+/**
+ * Name of an Ethiopian month (1 to 13) in the style chosen in settings:
+ * Amharic, English, or (default) Amharic when the interface language is Amharic.
+ */
+export function ethiopianMonthName(month) {
+    const style = session.l10n_et_calendar_month_names || "auto";
+    const amharic =
+        style === "amharic" || (style === "auto" && /^am/i.test(localization.code || ""));
+    return (amharic ? MONTH_NAMES.amharic : MONTH_NAMES.english)[month - 1];
 }
 
 const pad = (n) => String(n).padStart(2, "0");
