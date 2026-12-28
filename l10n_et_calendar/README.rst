@@ -11,18 +11,26 @@ Ethiopia - Calendar
 
 |badge1| |badge2|
 
-Shows dates in the Ethiopian calendar in Odoo date pickers and date fields when the interface language is Amharic. Stored values remain Gregorian dates.
+Shows dates in the Ethiopian calendar in Odoo date pickers and date fields when the setting is turned on. Works for any interface language. Stored values remain Gregorian dates.
 
 **Table of contents**
 
 .. contents::
    :local:
 
+Configuration
+=============
+
+Go to **Settings → Ethiopia → Calendar**:
+
+* **Ethiopian calendar:** turn the calendar on for all users.
+* **Month names:** Amharic, English, or follow the interface language.
+
 Usage
 =====
 
-Set your user's language to Amharic. Date pickers then show Ethiopian months and days,
-and date fields show Ethiopian dates. Values are saved as Gregorian dates.
+With the calendar turned on, date pickers show Ethiopian months and days, and date
+and datetime fields show Ethiopian dates. Values are saved as Gregorian dates.
 
 Bug Tracker
 ===========
