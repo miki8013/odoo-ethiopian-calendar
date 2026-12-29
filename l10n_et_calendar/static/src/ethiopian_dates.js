@@ -4,7 +4,7 @@
 //
 // Conversion between Gregorian and Ethiopian (Ethiopic) calendar dates.
 // The Ethiopian year has 12 months of 30 days and a 13th month (Pagume)
-// of 5 days, or 6 in leap years (every year divisible by 4).
+// of 5 days, or 6 in leap years (years where year % 4 === 3).
 
 // Julian Day Number of 1 Meskerem, year 1 (Ethiopian era).
 const EPOCH = 1724221;
