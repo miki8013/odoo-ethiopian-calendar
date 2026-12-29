@@ -50,7 +50,7 @@ function nextEthiopianMonthStart(start) {
 }
 
 /** Move a date by Ethiopian years, preserving its Ethiopian month and day. */
-function shiftEthiopianYear(date, amount) {
+export function shiftEthiopianYear(date, amount) {
     const e = gregorianToEthiopian(date.year, date.month, date.day);
     const year = e.year + amount;
     const day = Math.min(e.day, ethiopianDaysInMonth(year, e.month));
