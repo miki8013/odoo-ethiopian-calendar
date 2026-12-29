@@ -52,9 +52,10 @@ Ethiopian calendar:
 node tests/test_ethiopian_dates.mjs
 ```
 
-The Odoo side has JavaScript (Hoot) unit tests for the conversion, formatting,
-setting and month names. They run with Odoo's test runner. Tests of the full
-Odoo date picker are not written yet.
+The Odoo side has JavaScript (Hoot) unit tests for conversion, formatting,
+settings, month names, Ethiopian month selection, year navigation and disabled
+adjacent-month filler days. They run with Odoo's test runner. Browser-level
+integration testing of the full picker still requires a running Odoo instance.
 
 ## Known limitations
 
