@@ -50,6 +50,35 @@ function nextEthiopianMonthStart(start) {
     return DateTime.local(g.year, g.month, g.day);
 }
 
+function shiftEthiopianYear(date, amount) {
+    const e = gregorianToEthiopian(date.year, date.month, date.day);
+    const year = e.year + amount;
+    const day = Math.min(e.day, ethiopianDaysInMonth(year, e.month));
+    const g = ethiopianToGregorian(year, e.month, day);
+    return DateTime.local(g.year, g.month, g.day);
+}
+
+function buildEthiopianMonthItems(date, minDate, maxDate) {
+    const e = gregorianToEthiopian(date.year, date.month, date.day);
+    const items = Array.from({ length: 13 }, (_, index) => {
+        const month = index + 1;
+        const g = ethiopianToGregorian(e.year, month, 1);
+        const start = DateTime.local(g.year, g.month, g.day);
+        const end = start.plus({ day: ethiopianDaysInMonth(e.year, month) - 1 }).endOf("day");
+        const range = [start, end];
+        return {
+            id: `__ethiopian_month__${month}`,
+            includesToday: isInRange(today(), range),
+            isOutOfRange: false,
+            isValid: isInRange(range, [minDate, maxDate]),
+            label: ethiopianMonthName(month),
+            range,
+            extraClass: "",
+        };
+    });
+    return { title: String(e.year), items };
+}
+
 /** Same week start rule as the Odoo picker. */
 const getStartOfWeek = (date) => {
     const { weekStart } = localization;
@@ -79,7 +108,10 @@ function buildEthiopianMonth(start, params, index) {
                 id: range[0].toISODate(),
                 includesToday: isInRange(today(), range),
                 isOutOfRange: !isInRange(day, monthRange),
-                isValid: isInRange(range, [minDate, maxDate]) && isDateValid?.(day),
+                isValid:
+                    isInRange(day, monthRange) &&
+                    isInRange(range, [minDate, maxDate]) &&
+                    (isDateValid ? Boolean(isDateValid(day)) : true),
                 label: String(ed.day),
                 range,
                 extraClass: dayCellClass?.(day) || "",
@@ -114,6 +146,10 @@ function ethiopianMonthView(picker) {
     return ethiopianMonthStart(picker.state.focusDate);
 }
 
+function isEthiopianMonthSelection(picker) {
+    return usesEthiopianCalendar() && picker.state.precision === "months";
+}
+
 // Odoo 20 builds the picker grid from computed values, so they are replaced
 // in setup. Stored values and other languages are not affected.
 patch(DateTimePicker.prototype, {
@@ -132,6 +168,9 @@ patch(DateTimePicker.prototype, {
             });
 
         this.title = computed(() => {
+            if (isEthiopianMonthSelection(this)) {
+                return buildEthiopianMonthItems(this.state.focusDate, this.minDate(), this.maxDate()).title;
+            }
             const start = ethiopianMonthView(this);
             if (!start) {
                 return odooTitle();
@@ -141,6 +180,9 @@ patch(DateTimePicker.prototype, {
         });
 
         this.items = computed(() => {
+            if (isEthiopianMonthSelection(this)) {
+                return buildEthiopianMonthItems(this.state.focusDate, this.minDate(), this.maxDate()).items;
+            }
             const start = ethiopianMonthView(this);
             if (!start) {
                 return odooItems();
@@ -157,7 +199,22 @@ patch(DateTimePicker.prototype, {
         });
     },
 
+    zoomIn(date) {
+        const monthSelection = isEthiopianMonthSelection(this);
+        const didZoom = super.zoomIn(date);
+        if (didZoom && monthSelection) {
+            this.state.focusDate = ethiopianMonthStart(this.state.focusDate);
+        }
+        return didZoom;
+    },
+
     next(ev) {
+        if (!usesEthiopianCalendar()) return super.next(ev);
+        if (isEthiopianMonthSelection(this)) {
+            ev.preventDefault();
+            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, 1));
+            return;
+        }
         if (!ethiopianMonthView(this)) {
             return super.next(ev);
         }
@@ -167,6 +224,12 @@ patch(DateTimePicker.prototype, {
     },
 
     previous(ev) {
+        if (!usesEthiopianCalendar()) return super.previous(ev);
+        if (isEthiopianMonthSelection(this)) {
+            ev.preventDefault();
+            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, -1));
+            return;
+        }
         if (!ethiopianMonthView(this)) {
             return super.previous(ev);
         }
