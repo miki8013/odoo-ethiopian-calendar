@@ -92,23 +92,23 @@ export const datetimePickerService = {
                  * Wrapper method on the "onApply" callback to only call it when the
                  * value has changed, and set other internal variables accordingly.
                  */
-                const apply = async () => {
+                const apply = () => {
                     const valueCopy = deepCopy(pickerProps.value);
-                    if (areDatesEqual(lastInitialProps.value, valueCopy)) {
+                    if (areDatesEqual(lastAppliedValue, valueCopy)) {
                         return;
                     }
 
                     inputsChanged = ensureArray(pickerProps.value).map(() => false);
 
-                    await hookParams.onApply?.(pickerProps.value);
-                    lastInitialProps.value = valueCopy;
+                    hookParams.onApply?.(pickerProps.value);
+                    lastAppliedValue = valueCopy;
                 };
 
                 const computeBasePickerProps = () => {
                     const nextInitialProps = markValuesRaw(hookParams.pickerProps);
                     const propsCopy = deepCopy(nextInitialProps);
 
-                    if (arePropsEqual(lastInitialProps, propsCopy)) {
+                    if (lastInitialProps && arePropsEqual(lastInitialProps, propsCopy)) {
                         return;
                     }
 
@@ -462,7 +462,8 @@ export const datetimePickerService = {
                 /** @type {boolean[]} */
                 let inputsChanged = [];
                 /** @type {Partial<DateTimePickerProps>} */
-                let lastInitialProps = {};
+                let lastInitialProps = null;
+                let lastAppliedValue = null;
                 let lastIsRange = pickerProps.range;
                 /** @type {(() => void) | null} */
                 let restoreTargetMargin = null;
