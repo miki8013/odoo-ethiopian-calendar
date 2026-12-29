@@ -50,7 +50,7 @@ function nextEthiopianMonthStart(start) {
     return DateTime.local(g.year, g.month, g.day);
 }
 
-function shiftEthiopianYear(date, amount) {
+export function shiftEthiopianYear(date, amount) {
     const e = gregorianToEthiopian(date.year, date.month, date.day);
     const year = e.year + amount;
     const day = Math.min(e.day, ethiopianDaysInMonth(year, e.month));
@@ -58,7 +58,7 @@ function shiftEthiopianYear(date, amount) {
     return DateTime.local(g.year, g.month, g.day);
 }
 
-function buildEthiopianMonthItems(date, minDate, maxDate) {
+export function buildEthiopianMonthItems(date, minDate, maxDate) {
     const e = gregorianToEthiopian(date.year, date.month, date.day);
     const items = Array.from({ length: 13 }, (_, index) => {
         const month = index + 1;
@@ -90,7 +90,7 @@ const getStartOfWeek = (date) => {
  * @param {DateTime} start first day of the Ethiopian month
  * @param {object} params picker getter params
  */
-function buildEthiopianMonth(start, params, index) {
+export function buildEthiopianMonth(start, params, index) {
     const e = gregorianToEthiopian(start.year, start.month, start.day);
     const end = start.plus({ day: ethiopianDaysInMonth(e.year, e.month) - 1 });
     const monthRange = [start, end.endOf("day")];
