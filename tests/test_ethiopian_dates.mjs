@@ -1,22 +1,70 @@
-import { gregorianToEthiopian, ethiopianToGregorian, ethiopianDaysInMonth } from "../l10n_et_calendar/static/src/ethiopian_dates.js";
-const fmt = new Intl.DateTimeFormat("en-u-ca-ethiopic", { year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC" });
-let bad = 0, n = 0;
-// Compare every day from 1990 to 2060 against the built-in Ethiopian calendar.
-for (let t = Date.UTC(1990, 0, 1); t <= Date.UTC(2060, 11, 31); t += 86400000) {
-  const d = new Date(t);
-  const g = [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
-  const parts = Object.fromEntries(fmt.formatToParts(d).map(p => [p.type, p.value]));
-  const expected = [Number(parts.year), Number(parts.month), Number(parts.day)];
-  const got = gregorianToEthiopian(...g);
-  n++;
-  if (got.year !== expected[0] || got.month !== expected[1] || got.day !== expected[2]) {
-    if (bad < 5) console.log("MISMATCH", g, "got", got, "expected", expected);
-    bad++;
-  }
-  // Round trip back to Gregorian.
-  const back = ethiopianToGregorian(got.year, got.month, got.day);
-  if (back.year !== g[0] || back.month !== g[1] || back.day !== g[2]) { if (bad < 5) console.log("ROUNDTRIP", g); bad++; }
+import assert from "node:assert/strict";
+
+import {
+    ethiopianDaysInMonth,
+    ethiopianToGregorian,
+    gregorianToEthiopian,
+} from "../l10n_et_calendar/static/src/ethiopian_dates.js";
+
+const formatter = new Intl.DateTimeFormat("en-u-ca-ethiopic", {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    timeZone: "UTC",
+});
+
+let checkedDays = 0;
+
+// Cross-check every Gregorian day in this interval against the runtime's
+// Ethiopic calendar implementation, then verify the reverse conversion.
+for (
+    let timestamp = Date.UTC(1990, 0, 1);
+    timestamp <= Date.UTC(2060, 11, 31);
+    timestamp += 86_400_000
+) {
+    const date = new Date(timestamp);
+    const gregorian = {
+        year: date.getUTCFullYear(),
+        month: date.getUTCMonth() + 1,
+        day: date.getUTCDate(),
+    };
+    const expectedParts = Object.fromEntries(
+        formatter.formatToParts(date).map((part) => [part.type, part.value])
+    );
+    const expected = {
+        year: Number(expectedParts.year),
+        month: Number(expectedParts.month),
+        day: Number(expectedParts.day),
+    };
+    const actual = gregorianToEthiopian(
+        gregorian.year,
+        gregorian.month,
+        gregorian.day
+    );
+
+    assert.deepEqual(
+        actual,
+        expected,
+        `Gregorian to Ethiopian conversion failed for ${gregorian.year}-${gregorian.month}-${gregorian.day}`
+    );
+    assert.deepEqual(
+        ethiopianToGregorian(actual.year, actual.month, actual.day),
+        gregorian,
+        `Ethiopian to Gregorian round trip failed for ${gregorian.year}-${gregorian.month}-${gregorian.day}`
+    );
+    checkedDays += 1;
 }
-console.log("days checked:", n, "failures:", bad);
-console.log("Dec 28 2026 ->", gregorianToEthiopian(2026, 12, 28));
-console.log("Pagume days 2015 (leap), 2019:", ethiopianDaysInMonth(2015, 13), ethiopianDaysInMonth(2019, 13));
+
+assert.equal(checkedDays, 25_933);
+assert.deepEqual(gregorianToEthiopian(2026, 9, 11), {
+    year: 2019,
+    month: 1,
+    day: 1,
+});
+assert.equal(ethiopianDaysInMonth(2015, 13), 6);
+assert.equal(ethiopianDaysInMonth(2019, 13), 6);
+assert.equal(ethiopianDaysInMonth(2018, 13), 5);
+
+console.log(
+    `Passed: ${checkedDays.toLocaleString("en-US")} date conversions, round trips, New Year boundary, and Pagume leap-year checks.`
+);
