@@ -3,7 +3,7 @@
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 //
 // Shows the month view of the date picker in the Ethiopian calendar when the
-// calendar is enabled in settings. Stored values stay Gregorian dates.
+// calendar is enabled in settings. Stored values stay Gregorian.
 
 import { DateTimePicker } from "@web/core/datetime/datetime_picker";
 import { isInRange, today } from "@web/core/l10n/dates";
@@ -31,7 +31,7 @@ function usesEthiopianCalendar() {
  * First day (local midnight) of the Ethiopian month containing `date`.
  * @param {DateTime} date
  */
-function ethiopianMonthStart(date) {
+export function ethiopianMonthStart(date) {
     const e = gregorianToEthiopian(date.year, date.month, date.day);
     const g = ethiopianToGregorian(e.year, e.month, 1);
     return DateTime.local(g.year, g.month, g.day);
@@ -49,6 +49,40 @@ function nextEthiopianMonthStart(start) {
     return DateTime.local(g.year, g.month, g.day);
 }
 
+/** Move a date by Ethiopian years, preserving its Ethiopian month and day. */
+function shiftEthiopianYear(date, amount) {
+    const e = gregorianToEthiopian(date.year, date.month, date.day);
+    const year = e.year + amount;
+    const day = Math.min(e.day, ethiopianDaysInMonth(year, e.month));
+    const g = ethiopianToGregorian(year, e.month, day);
+    return DateTime.local(g.year, g.month, g.day);
+}
+
+/**
+ * Creates the 13 Ethiopian month items for the month-selection precision.
+ * Each item's range remains a Gregorian DateTime range for Odoo's selection API.
+ */
+export function buildEthiopianMonthItems(date, minDate, maxDate) {
+    const e = gregorianToEthiopian(date.year, date.month, date.day);
+    const items = Array.from({ length: 13 }, (_, index) => {
+        const month = index + 1;
+        const g = ethiopianToGregorian(e.year, month, 1);
+        const start = DateTime.local(g.year, g.month, g.day);
+        const end = start.plus({ days: ethiopianDaysInMonth(e.year, month) - 1 }).endOf("day");
+        const range = [start, end];
+        return {
+            id: `__ethiopian_month__${month}`,
+            includesToday: isInRange(today(), range),
+            isOutOfRange: false,
+            isValid: isInRange(range, [minDate, maxDate]),
+            label: ethiopianMonthName(month),
+            range,
+            extraClass: "",
+        };
+    });
+    return { title: String(e.year), items };
+}
+
 /** Same week start rule as the Odoo picker. */
 const getStartOfWeek = (date) => {
     const { weekStart } = localization;
@@ -60,10 +94,10 @@ const getStartOfWeek = (date) => {
  * @param {DateTime} start first day of the Ethiopian month
  * @param {object} params picker getter params
  */
-function buildEthiopianMonth(start, params, index) {
+export function buildEthiopianMonth(start, params, index = 0) {
     const e = gregorianToEthiopian(start.year, start.month, start.day);
-    const end = start.plus({ day: ethiopianDaysInMonth(e.year, e.month) - 1 });
-    const monthRange = [start, end.endOf("day")];
+    const end = start.plus({ days: ethiopianDaysInMonth(e.year, e.month) - 1 });
+    const monthRange = [start.startOf("day"), end.endOf("day")];
     const { isDateValid, dayCellClass, maxDate, minDate, showWeekNumbers } = params;
 
     const weeks = [];
@@ -71,16 +105,22 @@ function buildEthiopianMonth(start, params, index) {
     for (let w = 0; w < WEEKS_PER_MONTH; w++) {
         const weekDayItems = [];
         for (let d = 0; d < DAYS_PER_WEEK; d++) {
-            const day = firstDay.plus({ day: w * DAYS_PER_WEEK + d });
-            const range = [day, day.endOf("day")];
+            const day = firstDay.plus({ days: w * DAYS_PER_WEEK + d });
+            const dayRange = [day.startOf("day"), day.endOf("day")];
             const ed = gregorianToEthiopian(day.year, day.month, day.day);
+            const isInEthiopianMonth = isInRange(day, monthRange);
+            const isWithinPickerRange = isInRange(dayRange, [minDate, maxDate]);
             weekDayItems.push({
-                id: range[0].toISODate(),
-                includesToday: isInRange(today(), range),
-                isOutOfRange: !isInRange(day, monthRange),
-                isValid: isInRange(range, [minDate, maxDate]) && isDateValid?.(day),
+                id: day.toISODate(),
+                includesToday: isInRange(today(), dayRange),
+                isOutOfRange: !isInEthiopianMonth,
+                // Do not let adjacent-month filler cells affect the caller's date validator.
+                isValid:
+                    isInEthiopianMonth &&
+                    isWithinPickerRange &&
+                    (isDateValid ? Boolean(isDateValid(day)) : true),
                 label: String(ed.day),
-                range,
+                range: dayRange,
                 extraClass: dayCellClass?.(day) || "",
             });
         }
@@ -105,9 +145,25 @@ function buildEthiopianMonth(start, params, index) {
 patch(DateTimePicker.prototype, {
     onWillRender() {
         super.onWillRender();
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!usesEthiopianCalendar()) {
             return;
         }
+
+        if (this.state.precision === "months") {
+            const { title, items } = buildEthiopianMonthItems(
+                this.state.focusDate,
+                this.minDate,
+                this.maxDate
+            );
+            this.title = title;
+            this.items = items;
+            return;
+        }
+
+        if (this.activePrecisionLevel?.step?.month !== 1) {
+            return;
+        }
+
         const { dayCellClass, isDateValid, range, showWeekNumbers } = this.props;
         const params = {
             isDateValid,
@@ -128,8 +184,29 @@ patch(DateTimePicker.prototype, {
         this.items = starts.map((start, i) => buildEthiopianMonth(start, params, i));
     },
 
+    zoomIn(date) {
+        const isEthiopianMonthSelection =
+            usesEthiopianCalendar() && this.state.precision === "months";
+        const didZoom = super.zoomIn(date);
+        if (didZoom && isEthiopianMonthSelection) {
+            // Core clamps the clicked month start to minDate/maxDate. Snap that
+            // clamped date back to the first day of its Ethiopian month so the
+            // day grid and its range checks use one calendar boundary.
+            this.state.focusDate = ethiopianMonthStart(this.state.focusDate);
+        }
+        return didZoom;
+    },
+
     next(ev) {
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!usesEthiopianCalendar()) {
+            return super.next(ev);
+        }
+        if (this.state.precision === "months") {
+            ev.preventDefault();
+            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, 1));
+            return;
+        }
+        if (this.activePrecisionLevel?.step?.month !== 1) {
             return super.next(ev);
         }
         ev.preventDefault();
@@ -138,11 +215,19 @@ patch(DateTimePicker.prototype, {
     },
 
     previous(ev) {
-        if (!usesEthiopianCalendar() || this.activePrecisionLevel?.step?.month !== 1) {
+        if (!usesEthiopianCalendar()) {
+            return super.previous(ev);
+        }
+        if (this.state.precision === "months") {
+            ev.preventDefault();
+            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, -1));
+            return;
+        }
+        if (this.activePrecisionLevel?.step?.month !== 1) {
             return super.previous(ev);
         }
         ev.preventDefault();
         const start = ethiopianMonthStart(this.state.focusDate);
-        this.state.focusDate = this.clamp(ethiopianMonthStart(start.minus({ day: 1 })));
+        this.state.focusDate = this.clamp(ethiopianMonthStart(start.minus({ days: 1 })));
     },
 });
